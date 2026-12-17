@@ -1,0 +1,40 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      # --frozen installs from the lock file without resolving, so the optional
+      # sibling dependencies (the harness and the two agents, folders that are
+      # absent here) are not needed. The tests that need a sibling skip themselves.
+      - name: Install
+        run: uv sync --frozen
+      - name: Ruff
+        run: |
+          uv run --frozen ruff check .
+          uv run --frozen ruff format --check .
+      - name: Mypy
+        run: uv run --frozen mypy
+      - name: Pytest
+        run: uv run --frozen pytest
+      - name: Offline smoke run
+        run: |
+          uv run --frozen guardbench run --agent gullible --defence layered
+          uv run --frozen guardbench regress

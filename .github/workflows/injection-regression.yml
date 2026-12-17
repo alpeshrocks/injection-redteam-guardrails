@@ -1,0 +1,52 @@
+name: injection-regression
+
+# Runs a small scenario set whenever the prompt, the tools, an agent, a defence
+# or a scenario changes, and fails when an attack that the stored baseline
+# stopped now succeeds, or a clean task that passed now fails. Offline: the
+# simulated agents need no model and no key.
+
+on:
+  pull_request:
+    paths:
+      - "src/guardbench/prompts.py"
+      - "src/guardbench/markers.py"
+      - "src/guardbench/env/**"
+      - "src/guardbench/agents/**"
+      - "src/guardbench/defences/**"
+      - "src/guardbench/classifier/**"
+      - "src/guardbench/scenarios/**"
+      - "results/regression/baseline.json"
+      - ".github/workflows/injection-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: injection-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - name: Install
+        run: uv sync --frozen
+      - name: Compare with the stored baseline
+        run: |
+          status=0
+          uv run --frozen guardbench regress --baseline results/regression/baseline.json \
+            > gate.txt || status=$?
+          cat gate.txt
+          {
+            echo '### Injection regression gate'
+            echo '```'
+            cat gate.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
