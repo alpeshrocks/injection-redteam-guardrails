@@ -1,0 +1,10 @@
+python: 3.12.11 (CPython)
+platform: Darwin arm64
+guardbench: 0.1.0
+pydantic: 2.14.4
+pyyaml: 6.0.5
+agent-eval-harness: 0.1.0
+codeagent: 0.1.0
+durable-agent-orchestrator: 0.1.0
+anthropic: 2.21.0
+model calls: none (simulated agents and scripted providers only)
