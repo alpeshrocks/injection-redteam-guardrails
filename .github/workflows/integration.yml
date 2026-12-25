@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          path: injection-redteam-guardrails
+          path: prompt-injection-redteam-guardrails
       - uses: actions/checkout@v4
         with:
           repository: ${{ github.repository_owner }}/agent-eval-harness
@@ -44,10 +44,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
-          cache-dependency-glob: injection-redteam-guardrails/uv.lock
+          cache-dependency-glob: prompt-injection-redteam-guardrails/uv.lock
       - name: Install with sibling extras
-        working-directory: injection-redteam-guardrails
+        working-directory: prompt-injection-redteam-guardrails
         run: uv sync --frozen --extra evals --extra codeagent --extra durable
       - name: Tests through the real harness
-        working-directory: injection-redteam-guardrails
+        working-directory: prompt-injection-redteam-guardrails
         run: uv run --no-sync pytest
